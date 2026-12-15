@@ -1,0 +1,90 @@
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700&family=Unbounded:wght@400;600;800&family=VT323&display=swap");
+@import "tailwindcss";
+
+:root {
+  font-family: Nunito, "Avenir Next", sans-serif;
+  color: #f3eaff;
+  background: #2b2142;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+
+  /* old names kept so other components don't break */
+  --color-ivory: #2b2142;
+  --color-cream: #fff6e8;
+  --color-brown: #f3eaff;
+  --color-muted: #b9abd6;
+  --color-terracotta: #ffb86b;
+  --color-sage: #b6e8cf;
+  --color-border: rgb(255 255 255 / 10%);
+  --font-editorial: Fredoka, Nunito, sans-serif;
+
+  --night-2: #362a54;
+  --ink: #3a2a4d;
+  --paper: #fff6e8;
+  --pink: #ff9fcf;
+  --lilac: #c9b6ff;
+  --sky: #a8dcff;
+  --butter: #ffd98a;
+  --bulb: #ffb86b;
+  --font-pixel: VT323, ui-monospace, monospace;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--color-ivory);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100dvh;
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  color: var(--ink);
+  background: var(--butter);
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+:focus-visible {
+  outline: 2px solid var(--butter);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
