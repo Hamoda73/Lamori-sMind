@@ -3102,3 +3102,72 @@
 .weekly-prompt .talk-toggle {
   justify-self: start;
 }
+
+/* ---------- v12 replies + photos: append to the very END of App.css ---------- */
+
+.reply-open {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 5px 12px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 999px;
+  color: var(--butter);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.reply-open:hover {
+  background: rgb(255 255 255 / 8%);
+}
+
+.reply-box {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 6%);
+}
+
+.reply-box .talk-preview {
+  margin: 0;
+}
+
+.msg__quote {
+  margin: 0 0 8px;
+  padding: 6px 12px;
+  border-left: 3px solid var(--pink);
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.photo-pick {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.photo-pick img,
+.msg__photo {
+  display: block;
+  max-width: 100%;
+  max-height: 420px;
+  border-radius: 16px;
+  object-fit: contain;
+}
+
+.chip input[hidden] {
+  display: none;
+}
+
+label.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
