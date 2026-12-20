@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
+import { ReplyBox } from '../components/ReplyBox'
 
 type LetterCategory = 'miss_me' | 'sad' | 'cant_sleep' | 'mad' | 'happy' | 'anytime'
 const categoryKeys: LetterCategory[] = ['miss_me', 'sad', 'cant_sleep', 'mad', 'happy', 'anytime']
@@ -100,6 +101,14 @@ export function LettersPage() {
           <article className="letter" key={letter.id}>
             <h3>{letter.title}</h3>
             <p>{letter.message}</p>
+            {userId && partnerId && (
+              <ReplyBox
+                userId={userId}
+                partnerId={partnerId}
+                partnerName={names.partner}
+                target={{ type: 'letter', id: letter.id, preview: letter.title }}
+              />
+            )}
           </article>
         ))}
       </section>

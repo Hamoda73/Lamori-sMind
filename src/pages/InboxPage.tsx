@@ -6,19 +6,33 @@ import { usePartner } from '../hooks/usePartner'
 import { useLiveRefresh } from '../hooks/useLiveRefresh'
 import { useSignedUrl } from '../hooks/useSignedUrl'
 import { Composer } from '../components/Composer'
+import { ReplyBox } from '../components/ReplyBox'
 import { TalkHeader } from '../components/TalkHeader'
-import { formatWhen, timeAgo, type TalkMessage } from '../utils/talk'
+import { formatWhen, timeAgo } from '../utils/talk'
+import type { TalkMessage } from '../utils/talkMessage'
+
+function preview(msg: TalkMessage) {
+  if (msg.body) return msg.body.length > 90 ? `${msg.body.slice(0, 90)}…` : msg.body
+  if (msg.kind === 'voice') return 'A voice note'
+  if (msg.kind === 'doodle') return 'A doodle'
+  if (msg.kind === 'photo') return 'A photo'
+  return 'A message'
+}
 
 function ReceivedCard({
   msg,
   from,
   opened,
   onOpen,
+  userId,
+  partnerId,
 }: {
   msg: TalkMessage
   from: string
   opened: boolean
   onOpen: (id: string) => void
+  userId: string | null
+  partnerId: string | null
 }) {
   const url = useSignedUrl(msg.media_path, opened)
 
@@ -30,9 +44,19 @@ function ReceivedCard({
       </p>
       {opened ? (
         <>
+          {msg.reply_preview && <p className="msg__quote">↩ In reply to: {msg.reply_preview}</p>}
           {msg.body && <p className="msg__body">{msg.body}</p>}
           {msg.kind === 'voice' && (url ? <audio controls src={url} /> : <small>Loading…</small>)}
           {msg.kind === 'doodle' && (url ? <img className="msg__doodle" src={url} alt={`A doodle from ${from}`} /> : <small>Loading…</small>)}
+          {msg.kind === 'photo' && (url ? <img className="msg__photo" src={url} alt={`A photo from ${from}`} /> : <small>Loading…</small>)}
+          {userId && partnerId && (
+            <ReplyBox
+              userId={userId}
+              partnerId={partnerId}
+              partnerName={from}
+              target={{ type: 'message', id: msg.id, preview: preview(msg) }}
+            />
+          )}
         </>
       ) : (
         <button type="button" className="text-link" onClick={() => onOpen(msg.id)}>
@@ -41,11 +65,6 @@ function ReceivedCard({
       )}
     </article>
   )
-}
-
-function preview(msg: TalkMessage) {
-  if (msg.body) return msg.body.length > 90 ? `${msg.body.slice(0, 90)}…` : msg.body
-  return msg.kind === 'voice' ? 'A voice note' : msg.kind === 'doodle' ? 'A doodle' : 'A message'
 }
 
 export function InboxPage() {
@@ -140,7 +159,7 @@ export function InboxPage() {
         <h2 id="inbox-waiting">Waiting for you</h2>
         {waiting.length === 0 && <p className="day-section__sub">Nothing waiting. Quiet is fine too.</p>}
         {waiting.map((m) => (
-          <ReceivedCard key={m.id} msg={m} from={partnerName} opened={false} onOpen={openMessage} />
+          <ReceivedCard key={m.id} msg={m} from={partnerName} opened={false} onOpen={openMessage} userId={userId} partnerId={partnerId} />
         ))}
       </section>
 
@@ -148,7 +167,7 @@ export function InboxPage() {
         <section className="day-section" aria-labelledby="inbox-seen">
           <h2 id="inbox-seen">Opened</h2>
           {seen.map((m) => (
-            <ReceivedCard key={m.id} msg={m} from={partnerName} opened onOpen={openMessage} />
+            <ReceivedCard key={m.id} msg={m} from={partnerName} opened onOpen={openMessage} userId={userId} partnerId={partnerId} />
           ))}
         </section>
       )}
@@ -178,6 +197,7 @@ export function InboxPage() {
                 <p className="msg__meta">
                   {later && m.deliver_at ? `Arrives ${formatWhen(m.deliver_at)}` : `Delivered · ${timeAgo(m.deliver_at ?? m.created_at)}`}
                 </p>
+                {m.reply_preview && <p className="msg__quote">↩ In reply to: {m.reply_preview}</p>}
                 <p className="msg__body">{preview(m)}</p>
                 {later && (
                   <button type="button" className="sign-out__button" onClick={() => takeBack(m.id)}>

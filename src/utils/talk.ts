@@ -120,13 +120,15 @@ export type TalkMessage = {
   id: string
   sender_id: string
   recipient_id: string
-  kind: 'text' | 'voice' | 'doodle'
+  kind: 'text' | 'voice' | 'doodle' | 'photo'
   body: string | null
   media_path: string | null
   no_reply_needed: boolean
   status: 'draft' | 'sent'
   deliver_at: string | null
   created_at: string
+    reply_to_type?: string | null
+  reply_preview?: string | null
 }
 
 export type Starter = { id: string; text: string; endings: string[] }

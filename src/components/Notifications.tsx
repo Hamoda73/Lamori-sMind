@@ -2,6 +2,21 @@ import { useEffect } from 'react'
 import { Bell } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useNotifications } from '../hooks/useNotifications'
+import { usePartner } from '../hooks/usePartner'
+import { ReplyBox } from './ReplyBox'
+
+// the first part of a notification id tells us what it is about
+const replyTypes: Record<string, string> = {
+  s: 'signal',
+  r: 'signal',
+  l: 'letter',
+  n: 'need',
+  e: 'need',
+  m: 'message',
+  h: 'manual',
+  d: 'date',
+  q: 'question',
+}
 
 function when(iso: string) {
   const d = new Date(iso)
@@ -28,6 +43,7 @@ export function NotificationBell() {
 
 export function NotificationsPage() {
   const { items, lastSeen, markSeen, partnerName } = useNotifications()
+  const { userId, partnerId } = usePartner()
 
   // mark everything seen when you leave the page, so the "new" markers stay during the visit
   useEffect(() => () => markSeen(), [markSeen])
@@ -47,6 +63,8 @@ export function NotificationsPage() {
           <ul className="feed">
             {items.map((item) => {
               const isNew = new Date(item.at).getTime() > lastSeen
+              const [prefix, ...rest] = item.id.split('-')
+              const type = replyTypes[prefix]
               return (
                 <li key={item.id} className={isNew ? 'feed__item--new' : undefined}>
                   <Link className="feed__link" to={item.to}>
@@ -57,6 +75,14 @@ export function NotificationsPage() {
                     <strong>{item.text}</strong>
                     {item.sub && <small>{item.sub}</small>}
                   </Link>
+                  {type && userId && partnerId && (
+                    <ReplyBox
+                      userId={userId}
+                      partnerId={partnerId}
+                      partnerName={partnerName}
+                      target={{ type, id: rest.join('-'), preview: item.text }}
+                    />
+                  )}
                 </li>
               )
             })}

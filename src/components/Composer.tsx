@@ -1,9 +1,11 @@
 // src/components/Composer.tsx
 import { useState } from 'react'
-import { Mic, Pencil, Save, Send } from 'lucide-react'
+import { Camera, Mic, Pencil, Save, Send } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { backPresets, formatWhen, starters, type Starter, type TalkMessage } from '../utils/talk'
+import { backPresets, formatWhen, starters, type Starter } from '../utils/talk'
+import type { TalkMessage } from '../utils/talkMessage'
 import { DoodlePad } from './DoodlePad'
+import { PhotoPicker } from './PhotoPicker'
 import { VoiceRecorder } from './VoiceRecorder'
 
 type Props = {
@@ -15,10 +17,12 @@ type Props = {
   onSaved: (message: string) => void
 }
 
-type Media = { blob: Blob; kind: 'voice' | 'doodle' }
+type Media = { blob: Blob; kind: 'voice' | 'doodle' | 'photo' }
 type When = '' | 'tonight' | 'tomorrow' | 'custom'
+type Panel = 'none' | 'voice' | 'doodle' | 'photo'
 
 function extFor(type: string) {
+  if (type.includes('jpeg')) return 'jpg'
   if (type.includes('mp4')) return 'm4a'
   if (type.includes('webm')) return 'webm'
   if (type.includes('png')) return 'png'
@@ -29,7 +33,7 @@ export function Composer({ userId, partnerId, partnerName, draft, onClose, onSav
   const [body, setBody] = useState(draft?.body ?? '')
   const [noReply, setNoReply] = useState(draft?.no_reply_needed ?? true)
   const [starterId, setStarterId] = useState<string | null>(null)
-  const [panel, setPanel] = useState<'none' | 'voice' | 'doodle'>('none')
+  const [panel, setPanel] = useState<Panel>('none')
   const [media, setMedia] = useState<Media | null>(null)
   const [keepOld, setKeepOld] = useState(Boolean(draft?.media_path))
   const [when, setWhen] = useState<When>('')
@@ -49,7 +53,7 @@ export function Composer({ userId, partnerId, partnerName, draft, onClose, onSav
     setBody((prev) => `${prev.trimEnd()} ${ending}`.trim())
   }
 
-  function openPanel(next: 'voice' | 'doodle') {
+  function openPanel(next: Exclude<Panel, 'none'>) {
     setMedia(null)
     setPanel(panel === next ? 'none' : next)
   }
@@ -66,7 +70,7 @@ export function Composer({ userId, partnerId, partnerName, draft, onClose, onSav
     const text = body.trim()
     const hasMedia = Boolean(media) || (keepOld && Boolean(draft?.media_path))
     if (!text && !hasMedia) {
-      setError('Add some words, a voice note or a doodle first.')
+      setError('Add some words, a photo, a voice note or a doodle first.')
       return
     }
     if (!asDraft && when === 'custom' && !custom) {
@@ -157,6 +161,9 @@ export function Composer({ userId, partnerId, partnerName, draft, onClose, onSav
       />
 
       <div className="chip-row">
+        <button type="button" className={`chip${panel === 'photo' ? ' chip--on' : ''}`} aria-pressed={panel === 'photo'} onClick={() => openPanel('photo')}>
+          <Camera size={15} aria-hidden="true" /> Photo
+        </button>
         <button type="button" className={`chip${panel === 'voice' ? ' chip--on' : ''}`} aria-pressed={panel === 'voice'} onClick={() => openPanel('voice')}>
           <Mic size={15} aria-hidden="true" /> Voice note
         </button>
@@ -164,6 +171,14 @@ export function Composer({ userId, partnerId, partnerName, draft, onClose, onSav
           <Pencil size={15} aria-hidden="true" /> Doodle
         </button>
       </div>
+      {panel === 'photo' && (
+        <PhotoPicker
+          onChange={(blob) => {
+            if (blob) setKeepOld(false)
+            setMedia(blob ? { blob, kind: 'photo' } : null)
+          }}
+        />
+      )}
       {panel === 'voice' && (
         <VoiceRecorder
           onChange={(blob) => {
@@ -182,7 +197,7 @@ export function Composer({ userId, partnerId, partnerName, draft, onClose, onSav
       )}
       {keepOld && draft?.media_path && !media && (
         <p className="talk-preview">
-          A {draft.kind === 'voice' ? 'voice note' : 'doodle'} is attached.{' '}
+          A {draft.kind === 'voice' ? 'voice note' : draft.kind === 'photo' ? 'photo' : 'doodle'} is attached.{' '}
           <button type="button" className="text-link" onClick={() => setKeepOld(false)}>Remove it</button>
         </p>
       )}

@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowUpRight, Send } from 'lucide-react'
-import { supabase } from '../lib/supabase' // adjust if your client lives elsewhere
+import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
+import { usePartner } from '../hooks/usePartner'
+import { ReplyBar } from '../components/StatusAndReply'
+import { ReplyBox } from '../components/ReplyBox'
 import { getLongDate } from '../utils/date'
 import { PARTNER, moods, signals, type MoodKey, type SignalKey } from '../utils/moods'
+import type { ReplyKey } from '../utils/Extras'
 
-type SignalRow = { id: string; sender_id: string; kind: SignalKey; note: string | null; created_at: string }
+type SignalRow = {
+  id: string
+  sender_id: string
+  kind: SignalKey
+  note: string | null
+  created_at: string
+  reply: ReplyKey | null
+}
 type Song = { id: string; mood: string; title: string; artist: string | null; url: string | null; note: string | null }
 
 function timeAgo(iso: string) {
@@ -18,6 +29,7 @@ function timeAgo(iso: string) {
 
 export function MyDayPage() {
   const { session } = useAuth()
+  const { partnerName } = usePartner()
   const userId = session?.user.id
   const [partnerId, setPartnerId] = useState<string | null>(null)
   const [rows, setRows] = useState<SignalRow[]>([])
@@ -167,6 +179,15 @@ export function MyDayPage() {
                   <strong>{signals[row.kind]?.label ?? row.kind}</strong>
                   {row.note && <p>“{row.note}”</p>}
                   {!mine && <small>{signals[row.kind]?.hint}</small>}
+                  <ReplyBar row={row} mine={mine} onDone={load} />
+                  {!mine && userId && partnerId && (
+                    <ReplyBox
+                      userId={userId}
+                      partnerId={partnerId}
+                      partnerName={partnerName}
+                      target={{ type: 'signal', id: row.id, preview: signals[row.kind]?.label ?? row.kind }}
+                    />
+                  )}
                 </li>
               )
             })}
