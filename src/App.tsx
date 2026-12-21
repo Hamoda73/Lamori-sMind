@@ -21,6 +21,7 @@ import { RepairPage } from './pages/RepairPage'
 import { QuestionPage } from './pages/QuestionPage'
 import { WeeklyPage } from './pages/WeeklyPage'
 import { DateJarPage } from './pages/DateJarPage'
+import { PlansPage } from './pages/PlansPage'
 import './App.css'
 
 function App() {
@@ -48,6 +49,7 @@ function App() {
           <Route path="talk/weekly" element={<WeeklyPage />} />
           <Route path="talk/dates" element={<DateJarPage />} />
 
+          <Route path="plans" element={<PlansPage />} />
           <Route path="more" element={<MorePage />} />
           <Route path="more/:section" element={<MoreSectionPage />} />
         </Route>

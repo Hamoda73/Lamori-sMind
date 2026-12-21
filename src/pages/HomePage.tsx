@@ -122,6 +122,8 @@ export function HomePage() {
         <p className="home-intro__body">No tasks, no pressure. Just a soft place to land.</p>
       </section>
 
+      <p><Link className="chip chip--on" to="/plans">🎬 📞 Movie dates and calls</Link></p>
+
       <TalkSummary />
 
       {flutter && (

@@ -22,6 +22,7 @@ const SEEN_EVENT = 'lamori-notif-seen'
 // every table that can produce a notification
 const WATCHED = [
   'signals',
+  'plans',
   'love_letters',
   'needs',
   'talk_messages',
@@ -71,7 +72,7 @@ export function useNotifications() {
     const partnerId = partner.id
 
     const newest = { ascending: false }
-    const [incoming, replied, letters, needsIn, ended, messages, weekly, answers, manual, ideas] = await Promise.all([
+    const [incoming, replied, letters, needsIn, ended, messages, weekly, answers, manual, ideas, invites, answered] = await Promise.all([
       client.from('signals').select('*').eq('recipient_id', userId).gte('created_at', since).order('created_at', newest).limit(20),
       client.from('signals').select('*').eq('sender_id', userId).not('reply', 'is', null).gte('replied_at', since).order('replied_at', newest).limit(20),
       client.from('love_letters').select('*').eq('recipient_id', userId).gte('created_at', since).order('created_at', newest).limit(20),
@@ -82,6 +83,8 @@ export function useNotifications() {
       client.from('question_answers').select('*').eq('user_id', partnerId).gte('day', sinceDay).order('day', newest).limit(14),
       client.from('manual_items').select('*').eq('user_id', partnerId).eq('shared', true).gte('created_at', since).order('created_at', newest).limit(10),
       client.from('date_ideas').select('*').eq('user_id', partnerId).gte('created_at', since).order('created_at', newest).limit(10),
+      client.from('plans').select('*').eq('recipient_id', userId).gte('created_at', since).order('created_at', newest).limit(20),
+      client.from('plans').select('*').eq('sender_id', userId).gte('answered_at', since).order('answered_at', newest).limit(20),
     ])
     const list = (result: { data: unknown }) => (result.data as Row[] | null) ?? []
 
@@ -133,6 +136,13 @@ export function useNotifications() {
 
     if (partner.status && partner.status_updated_at && partner.status_updated_at >= since) {
       add(`p-${partner.status_updated_at}`, partner.status_updated_at, `${name} is now: ${statuses[partner.status] ?? partner.status}`, '/')
+    }
+
+    for (const i of list(invites)) {
+      add(`i-${i.id}`, i.created_at, `${name} invited you to ${i.kind === 'movie' ? 'a movie date' : 'a call'}`, '/plans', i.title)
+    }
+    for (const a of list(answered)) {
+      add(`a-${a.id}-${a.status}`, a.answered_at, `${name} ${a.status === 'accepted' ? 'said yes ♡' : 'can’t make it'}`, '/plans', a.title)
     }
 
     out.sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())

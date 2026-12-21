@@ -42,6 +42,46 @@ export const signals = {
     symbol: '⌛',
     hint: 'She wants to talk, just not right now. Let her pick the time.',
   },
+  love_you: {
+    label: 'I love you',
+    symbol: '❤',
+    hint: 'Just love. Say it back if you like.',
+  },
+  take_care: {
+    label: 'I need you to take care of me',
+    symbol: '☕',
+    hint: 'She needs some looking after. Check what would help.',
+  },
+  baby_me: {
+    label: 'Baby me',
+    symbol: '🧸',
+    hint: 'She wants to be spoiled and fussed over. Be extra soft.',
+  },
+  movie_night: {
+    label: 'Let’s watch a movie',
+    symbol: '🎬',
+    hint: 'Movie date. Let her pick, or offer two choices.',
+  },
+  call_me: {
+    label: 'Let’s call',
+    symbol: '📞',
+    hint: 'She’d love to hear your voice. Call when you can.',
+  },
+  kiss_me: {
+    label: 'I want a kiss',
+    symbol: '💋',
+    hint: 'Send one now, deliver the real one later.',
+  },
+  cuddle: {
+    label: 'Come cuddle me',
+    symbol: '🔥',
+    hint: 'She wants you close. Very close.',
+  },
+  send_pic: {
+    label: 'I need a picture of you now',
+    symbol: '📸',
+    hint: 'Tap Reply, choose Photo, and make her day.',
+  },
 } as const
 
 export type SignalKey = keyof typeof signals
