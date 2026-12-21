@@ -22,7 +22,6 @@ import { QuestionPage } from './pages/QuestionPage'
 import { WeeklyPage } from './pages/WeeklyPage'
 import { DateJarPage } from './pages/DateJarPage'
 import { PlansPage } from './pages/PlansPage'
-import './plans.css'
 import './App.css'
 
 function App() {
