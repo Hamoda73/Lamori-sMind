@@ -4,6 +4,8 @@ import { Brand } from '../components/Brand'
 import { SignOutButton } from '../components/SignOutButton'
 import { NotificationBell } from '../components/Notifications'
 import { getLongDate } from '../utils/date'
+import { AppDrawer } from '../components/AppDrawer'
+
 
 const pageTitles: Record<string, string> = {
   '/': 'Home',

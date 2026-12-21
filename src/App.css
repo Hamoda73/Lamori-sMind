@@ -3171,3 +3171,28 @@ label.chip {
   gap: 8px;
   cursor: pointer;
 }
+/* even spacing between every block on the home page */
+.home-page { display: flex; flex-direction: column; gap: 24px; }
+.home-page > * { margin-top: 0; margin-bottom: 0; }
+.talk-summary { gap: 24px; }
+
+.plan-tabs { margin-bottom: 20px; }
+.plan__action { display: block; margin-top: 12px; }
+
+.drawer-open { background: transparent; }
+.bell { flex: 0 0 auto; background-color: transparent; }
+.drawer {
+  position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; border: 0;
+  width: min(84vw, 320px); height: 100dvh; max-height: 100dvh;
+  color: var(--paper); background: var(--night-2);
+}
+.drawer::backdrop { background: rgb(11 6 24 / 70%); }
+.drawer__panel {
+  display: flex; flex-direction: column; gap: 18px; min-height: 100%;
+  padding: calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+}
+.drawer__panel > .bell { align-self: flex-end; }
+.drawer h2 { margin: 0 0 4px 16px; font-size: 14px; color: var(--butter); }
+.drawer .navigation-link { flex-direction: row; justify-content: flex-start; min-height: 42px; padding: 0 16px; font-size: 15px; }
+.drawer .navigation-link.active { color: var(--ink); background: var(--butter); }
+.topbar__mobile-signout { display: none !important; }
