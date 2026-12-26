@@ -23,8 +23,10 @@ import { WeeklyPage } from './pages/WeeklyPage'
 import { DateJarPage } from './pages/DateJarPage'
 import { PlansPage } from './pages/PlansPage'
 import './App.css'
+import { useHeartbeat } from './hooks/useHeartbeat'
 
 function App() {
+  useHeartbeat()
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
