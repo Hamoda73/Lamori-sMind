@@ -1,5 +1,4 @@
 // src/hooks/useHeartbeat.ts
-// Updates my own last_seen_at while the app is open and in the foreground.
 import { useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
@@ -14,12 +13,18 @@ export function useHeartbeat() {
     if (!supabase || !userId) return
     const client = supabase
 
-    const beat = () => {
+    const beat = async () => {
       if (document.visibilityState !== 'visible') return
-      void client.from('profiles').update({ last_seen_at: new Date().toISOString() }).eq('id', userId)
+      const { error, data } = await client
+        .from('profiles')
+        .update({ last_seen_at: new Date().toISOString() })
+        .eq('id', userId)
+        .select()
+      if (error) console.error('[heartbeat] update failed:', error)
+      else console.log('[heartbeat] updated:', data)
     }
 
-    beat() // on open
+    void beat()
     const id = window.setInterval(beat, INTERVAL_MS)
     document.addEventListener('visibilitychange', beat)
     window.addEventListener('focus', beat)
