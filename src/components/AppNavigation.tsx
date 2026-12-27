@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom'
 
-import { BookOpen, CalendarDays, House, Mail, MessageCircleHeart, MoreHorizontal } from 'lucide-react'
+import { BookOpen, CalendarDays, House, Mail, MessageCircleHeart} from 'lucide-react'
 const navigationItems = [
   { to: '/', label: 'Home', Icon: House, end: true },
   { to: '/my-day', label: 'My Day', Icon: CalendarDays, end: false },
