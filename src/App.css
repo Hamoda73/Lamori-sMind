@@ -3196,3 +3196,41 @@ label.chip {
 .drawer .navigation-link { flex-direction: row; justify-content: flex-start; min-height: 42px; padding: 0 16px; font-size: 15px; }
 .drawer .navigation-link.active { color: var(--ink); background: var(--butter); }
 .topbar__mobile-signout { display: none !important; }
+/* ---------- presence / last seen ---------- */
+
+.presence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 2px;
+}
+
+.presence__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  color: var(--color-muted);
+  background: rgb(255 255 255 / 6%);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.presence__dot {
+  flex: 0 0 auto;
+  fill: var(--color-muted);
+  color: var(--color-muted);
+}
+
+.presence__dot--live {
+  fill: var(--sage, #b6e8cf);
+  color: var(--sage, #b6e8cf);
+  animation: presence-pulse 2s ease-in-out infinite;
+}
+
+@keyframes presence-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
