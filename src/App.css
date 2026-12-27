@@ -3234,3 +3234,15 @@ label.chip {
     opacity: 0.4;
   }
 }
+
+.push-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 6%);
+}
+.push-card__text { flex: 1; font-size: 13px; color: var(--color-muted); }
+.push-card .chip { flex: 0 0 auto; }

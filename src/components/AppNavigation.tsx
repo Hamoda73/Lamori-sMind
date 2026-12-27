@@ -7,7 +7,6 @@ const navigationItems = [
   { to: '/letters', label: 'Letters', Icon: Mail, end: false },
   { to: '/journal', label: 'Journal', Icon: BookOpen, end: false },
   { to: '/talk', label: 'Talk', Icon: MessageCircleHeart, end: false },
-  { to: '/more', label: 'More', Icon: MoreHorizontal, end: false },
 ]
 
 interface AppNavigationProps {

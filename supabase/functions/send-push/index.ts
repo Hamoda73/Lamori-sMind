@@ -1,62 +1,48 @@
 ﻿import { createClient } from 'npm:@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3'
 
-const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
-const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-const VAPID_PUBLIC_KEY = Deno.env.get('VAPID_PUBLIC_KEY')!
-const VAPID_PRIVATE_KEY = Deno.env.get('VAPID_PRIVATE_KEY')!
-const WEBHOOK_SECRET = Deno.env.get('WEBHOOK_SECRET')!
+const env = (k) => Deno.env.get(k)
+webpush.setVapidDetails('https://lamori-smind.onrender.com', env('VAPID_PUBLIC_KEY'), env('VAPID_PRIVATE_KEY'))
+const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'))
 
-webpush.setVapidDetails('mailto:you@example.com', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY)
-
-const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY)
-
-function describe(table, record) {
-  switch (table) {
-    case 'signals':
-      if (record.reply) return null
-      return { recipientId: record.recipient_id, title: 'A little signal', body: String(record.kind ?? 'Something arrived'), url: '/my-day' }
-    case 'love_letters':
-      return { recipientId: record.recipient_id, title: 'A letter is waiting', body: String(record.title ?? ''), url: '/letters' }
-    case 'needs':
-      return { recipientId: record.recipient_id, title: 'Something to know', body: String(record.kind ?? ''), url: '/talk/needs' }
-    case 'talk_messages':
-      if (record.status !== 'sent') return null
-      return { recipientId: record.recipient_id, title: 'Something in your later box', body: 'Open it whenever you are ready', url: '/talk/inbox' }
-    default:
-      return null
-  }
+const messages = {
+  signals: (r) => ['A little signal', String(r.kind ?? 'Something arrived'), '/my-day'],
+  love_letters: (r) => ['A letter is waiting', String(r.title ?? ''), '/letters'],
+  needs: (r) => ['Something to know', String(r.kind ?? ''), '/talk/needs'],
+  talk_messages: (r) => r.status === 'sent' ? ['Something in your later box', 'Open it whenever you are ready', '/talk/inbox'] : null,
 }
 
+const reply = (data) => new Response(JSON.stringify(data), { status: 200 })
+
 Deno.serve(async (req) => {
-  if (req.headers.get('x-webhook-secret') !== WEBHOOK_SECRET) {
+  if (req.headers.get('x-webhook-secret') !== env('WEBHOOK_SECRET')) {
     return new Response('unauthorized', { status: 401 })
   }
+  const { table, record } = await req.json()
+  const message = messages[table]?.(record)
+  if (!message) return reply({ skipped: table })
 
-  const payload = await req.json()
-  if (payload.type !== 'INSERT') return new Response('ignored', { status: 200 })
-
-  const info = describe(payload.table, payload.record)
-  if (!info) return new Response('skipped', { status: 200 })
-
-  const { data: subs } = await admin
+  const [title, body, url] = message
+  const { data: subs, error } = await admin
     .from('push_subscriptions')
     .select('endpoint, p256dh, auth')
-    .eq('user_id', info.recipientId)
+    .eq('user_id', record.recipient_id)
+  if (error) return reply({ dbError: error.message })
 
-  for (const sub of subs ?? []) {
+  const results = []
+  for (const s of subs) {
     try {
-      await webpush.sendNotification(
-        { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-        JSON.stringify({ title: info.title, body: info.body, url: info.url }),
+      const res = await webpush.sendNotification(
+        { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+        JSON.stringify({ title, body, url }),
       )
-    } catch (err) {
-      const code = err && err.statusCode
-      if (code === 404 || code === 410) {
-        await admin.from('push_subscriptions').delete().eq('endpoint', sub.endpoint)
+      results.push({ sent: res.statusCode })
+    } catch (e) {
+      results.push({ failed: e.statusCode ?? null, reason: e.body || e.message })
+      if (e.statusCode === 404 || e.statusCode === 410) {
+        await admin.from('push_subscriptions').delete().eq('endpoint', s.endpoint)
       }
     }
   }
-
-  return new Response('ok', { status: 200 })
+  return reply({ table, recipient: record.recipient_id, phones: subs.length, results })
 })

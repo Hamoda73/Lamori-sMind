@@ -23,6 +23,7 @@ import { WeeklyPage } from './pages/WeeklyPage'
 import { DateJarPage } from './pages/DateJarPage'
 import { PlansPage } from './pages/PlansPage'
 import './App.css'
+import { PushToggle } from './components/PushToggle'
 import { useHeartbeat } from './hooks/useHeartbeat'
 
 function App() {
@@ -40,7 +41,7 @@ function App() {
           <Route path="journal" element={<JournalPage />} />
           <Route path="letters" element={<LettersPage />} />
           <Route path="breathe" element={<BreathePage />} />
-          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="notifications" element={<><PushToggle /><NotificationsPage /></>} />
 
           <Route path="talk" element={<TalkPage />} />
           <Route path="talk/needs" element={<NeedsPage />} />

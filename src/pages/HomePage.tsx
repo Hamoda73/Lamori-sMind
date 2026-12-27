@@ -9,6 +9,7 @@ import { TalkSummary } from '../components/TalkSummary'
 import { ReasonsReceipt, TodayReceipt } from '../components/Receipts'
 import { getGreeting, getLongDate } from '../utils/date'
 import { LastSeen } from '../components/LastSeen'
+import { PushToggle } from '../components/PushToggle'
 
 const fallbackNotes = [
   'Nothing is expected of you today. Just so you know.',
@@ -122,6 +123,8 @@ export function HomePage() {
         </h1>
         <p className="home-intro__body">No tasks, no pressure. Just a soft place to land.</p>
         <LastSeen />
+
+<PushToggle hideWhenOn />
       </section>
 
       <p><Link className="chip chip--on" to="/plans">🎬 📞 Movie dates and calls</Link></p>
