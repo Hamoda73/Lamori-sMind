@@ -10,6 +10,9 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       manifest: {
         name: 'Luma',
         short_name: 'Luma',
@@ -28,7 +31,10 @@ export default defineConfig({
             purpose: 'any'
           }
         ]
-      }
-    })
+      },
+      injectManifest: {
+        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+      },
+    }),
   ]
 })
